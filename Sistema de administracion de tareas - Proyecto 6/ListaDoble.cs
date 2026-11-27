@@ -19,7 +19,7 @@ namespace Proyecto6_Tareas
 
         public void Insertar(Tarea tarea)
         {
-            Nodo nuevo = nwe Nodo(tarea);
+            Nodo nuevo = new Nodo(tarea);
 
             if(inicio == null)
             {
