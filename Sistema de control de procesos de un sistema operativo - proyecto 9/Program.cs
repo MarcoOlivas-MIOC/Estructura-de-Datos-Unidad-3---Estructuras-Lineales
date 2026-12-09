@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 
 namespace Proyecto9_Procesos
 {
@@ -26,35 +25,43 @@ namespace Proyecto9_Procesos
                 Console.WriteLine("7. Buscar proceso");
                 Console.WriteLine("8. Administrar cola de procesos (Rotar)");
                 Console.WriteLine("0. Salir");
-                Console.Write("Opcion: ");
-                opcion = int.Parse(Console.ReadLine());
+
+                opcion = LeerEntero("Opcion: ");
 
                 switch (opcion)
                 {
                     case 1:
                         Console.Write("Nombre del proceso: ");
                         string nombre = Console.ReadLine();
-                        Console.Write("Prioridad (1-10): ");
-                        int prioridad = int.Parse(Console.ReadLine());
-                        Console.Write("Tiempo de ejecucion (s): ");
-                        int tiempo = int.Parse(Console.ReadLine());
+                        if (string.IsNullOrWhiteSpace(nombre)) nombre = $"Proceso_{contadorPID}";
+
+                        int prioridad;
+                        do
+                        {
+                            prioridad = LeerEntero("Prioridad (1-10): ");
+                        } while (prioridad < 1 || prioridad > 10);
+
+                        int tiempo;
+                        do
+                        {
+                            tiempo = LeerEntero("Tiempo de ejecucion (s > 0): ");
+                        } while (tiempo <= 0);
 
                         Proceso nuevo = new Proceso(contadorPID++, nombre, prioridad, tiempo);
                         nuevo.Estado = "LISTO";
                         todosProcesos.Insertar(nuevo);
                         colaListos.Encolar(nuevo);
                         Console.WriteLine($"Proceso creado con PID {nuevo.PID} y puesto en LISTO.");
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 2:
-                        Console.Write("PID a eliminar: ");
-                        int pidEliminar = int.Parse(Console.ReadLine());
+                        int pidEliminar = LeerEntero("PID a eliminar: ");
                         colaListos.EliminarPorPID(pidEliminar);
                         colaBloqueados.EliminarPorPID(pidEliminar);
                         bool eliminado = todosProcesos.Eliminar(pidEliminar);
                         Console.WriteLine(eliminado ? "Proceso eliminado." : "Proceso no encontrado.");
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 3:
@@ -70,40 +77,67 @@ namespace Proyecto9_Procesos
                         {
                             Console.WriteLine("No hay procesos en cola de LISTOS.");
                         }
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 4:
-                        Console.Write("PID a bloquear: ");
-                        int pidBloq = int.Parse(Console.ReadLine());
+                        int pidBloq = LeerEntero("PID a bloquear: ");
                         Proceso pBloq = todosProcesos.Buscar(pidBloq);
-                        if (pBloq != null)
+
+                        if (pBloq == null)
+                        {
+                            Console.WriteLine("Proceso no encontrado.");
+                        }
+                        else if (pBloq.Estado != "LISTO")
+                        {
+                            // Evita bloquear procesos TERMINADOS o ya BLOQUEADOS
+                            Console.WriteLine($"No se puede bloquear. El proceso esta en estado: {pBloq.Estado}.");
+                        }
+                        else
                         {
                             colaListos.EliminarPorPID(pidBloq);
                             pBloq.Estado = "BLOQUEADO";
                             colaBloqueados.Encolar(pBloq);
-                            Console.WriteLine("Proceso bloqueado.");
+                            Console.WriteLine($"Proceso [{pBloq.PID}] {pBloq.Nombre} bloqueado.");
                         }
-                        else
-                        {
-                            Console.WriteLine("Proceso no encontrado.");
-                        }
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 5:
-                        Proceso pDesbloq = colaBloqueados.Desencolar();
-                        if (pDesbloq != null)
-                        {
-                            pDesbloq.Estado = "LISTO";
-                            colaListos.Encolar(pDesbloq);
-                            Console.WriteLine($"Proceso {pDesbloq.Nombre} desbloqueado y enviado a LISTO.");
-                        }
-                        else
+                        if (colaBloqueados.EstaVacia())
                         {
                             Console.WriteLine("No hay procesos bloqueados.");
                         }
-                        Console.ReadKey();
+                        else
+                        {
+                            Console.WriteLine("Procesos bloqueados actualmente:");
+                            colaBloqueados.Mostrar();
+                            int pidDesbloq = LeerEntero("PID a desbloquear (o 0 para desbloquear el primero): ");
+
+                            Proceso pDesbloq = null;
+                            if (pidDesbloq == 0)
+                            {
+                                pDesbloq = colaBloqueados.Desencolar();
+                            }
+                            else
+                            {
+                                pDesbloq = colaBloqueados.BuscarPorPID(pidDesbloq);
+                                if (pDesbloq != null)
+                                    colaBloqueados.EliminarPorPID(pidDesbloq);
+                            }
+
+                            if (pDesbloq != null)
+                            {
+                                pDesbloq.Estado = "LISTO";
+                                colaListos.Encolar(pDesbloq);
+                                Console.WriteLine($"Proceso [{pDesbloq.PID}] {pDesbloq.Nombre} desbloqueado y enviado a LISTO.");
+                            }
+                            else
+                            {
+                                Console.WriteLine("El PID indicado no esta en la cola de bloqueados.");
+                            }
+                        }
+                        Pausar();
                         break;
 
                     case 6:
@@ -113,25 +147,59 @@ namespace Proyecto9_Procesos
                         colaListos.Mostrar();
                         Console.WriteLine("\n--- COLA DE BLOQUEADOS ---");
                         colaBloqueados.Mostrar();
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 7:
-                        Console.Write("PID a buscar: ");
-                        int pidBuscar = int.Parse(Console.ReadLine());
+                        int pidBuscar = LeerEntero("PID a buscar: ");
                         Proceso encontrado = todosProcesos.Buscar(pidBuscar);
                         Console.WriteLine(encontrado != null ? encontrado.ToString() : "No encontrado.");
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 8:
-                        colaListos.RotarCola();
-                        Console.WriteLine("Cola circular de procesos rotada.");
-                        colaListos.Mostrar();
-                        Console.ReadKey();
+                        if (colaListos.EstaVacia())
+                        {
+                            Console.WriteLine("No hay procesos en la cola de listos para rotar.");
+                        }
+                        else
+                        {
+                            colaListos.RotarCola();
+                            Console.WriteLine("Cola circular de procesos rotada:");
+                            colaListos.Mostrar();
+                        }
+                        Pausar();
+                        break;
+
+                    case 0:
+                        Console.WriteLine("Saliendo...");
+                        break;
+
+                    default:
+                        Console.WriteLine("Opcion no valida.");
+                        Pausar();
                         break;
                 }
             } while (opcion != 0);
+        }
+
+        // Método auxiliar para evitar caídas si el usuario ingresa texto o deja vacío
+        static int LeerEntero(string mensaje)
+        {
+            int valor;
+            while (true)
+            {
+                Console.Write(mensaje);
+                if (int.TryParse(Console.ReadLine(), out valor))
+                    return valor;
+                Console.WriteLine("Entrada invalida. Ingrese un numero entero.");
+            }
+        }
+
+        static void Pausar()
+        {
+            Console.WriteLine("\nPresione cualquier tecla para continuar...");
+            Console.ReadKey();
         }
     }
 }
