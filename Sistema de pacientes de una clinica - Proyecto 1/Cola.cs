@@ -1,5 +1,4 @@
-﻿using Proyecto_1_Cinica;
-using System;
+﻿using System;
 
 namespace Proyecto1_Clinica
 {
@@ -7,11 +6,13 @@ namespace Proyecto1_Clinica
     {
         private Nodo frente;
         private Nodo final;
+
         public Cola()
         {
             frente = null;
             final = null;
         }
+
         public void Encolar(Paciente paciente)
         {
             Nodo nuevo = new Nodo(paciente);
@@ -22,17 +23,22 @@ namespace Proyecto1_Clinica
             }
             else
             {
-                final.Sigiente = frente;
+                final.Siguiente = nuevo;
                 final = nuevo;
             }
         }
+
         public Paciente Desencolar()
         {
             if (frente == null)
                 return null;
+
             Paciente paciente = frente.Datos;
+            frente = frente.Siguiente;
+
             if (frente == null)
                 final = null;
+
             return paciente;
         }
 
@@ -43,11 +49,13 @@ namespace Proyecto1_Clinica
                 Console.WriteLine("No hay paciente registrado.");
                 return;
             }
+
             Nodo aux = frente;
             while (aux != null)
             {
                 Console.WriteLine(aux.Datos);
-                aux = aux.Sigiente;
+                Console.WriteLine("----------------");
+                aux = aux.Siguiente; 
             }
         }
     }
