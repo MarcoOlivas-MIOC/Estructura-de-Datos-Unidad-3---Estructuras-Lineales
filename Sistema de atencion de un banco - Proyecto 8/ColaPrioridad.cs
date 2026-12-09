@@ -1,14 +1,10 @@
 ﻿using System;
-using System.Security.Cryptography.X509Certificates;
-using System.Text.Json.Nodes;
 
 namespace Proyecto8_Banco
 {
     public class ColaPrioridad
     {
         private Nodo frente;
-
-
 
         private class Nodo
         {
@@ -21,10 +17,9 @@ namespace Proyecto8_Banco
             }
         }
 
-        public void Insetar(Cliente cliente)
+        public void Insertar(Cliente cliente)
         {
             Nodo nuevo = new Nodo(cliente);
-
 
             if (frente == null || cliente.Prioridad < frente.Datos.Prioridad)
             {
@@ -50,6 +45,7 @@ namespace Proyecto8_Banco
             {
                 return null;
             }
+
             Cliente cliente = frente.Datos;
             frente = frente.Siguiente;
             return cliente;
@@ -57,6 +53,12 @@ namespace Proyecto8_Banco
 
         public void Mostrar()
         {
+            if (frente == null)
+            {
+                Console.WriteLine("No hay clientes en espera.");
+                return;
+            }
+
             Nodo actual = frente;
 
             while (actual != null)

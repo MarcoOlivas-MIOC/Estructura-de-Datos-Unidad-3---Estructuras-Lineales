@@ -19,9 +19,12 @@ namespace Proyecto8_Banco
                 Console.WriteLine("2. Atender siguiente cliente");
                 Console.WriteLine("3. Mostrar clientes en espera");
                 Console.WriteLine("0. Salir");
-                Console.Write("Opcion: ");
+                Console.Write("Opción: ");
 
-                opcion = int.Parse(Console.ReadLine());
+                if (!int.TryParse(Console.ReadLine(), out opcion))
+                {
+                    opcion = -1; // Fuerza el caso default si no es un número
+                }
 
                 switch (opcion)
                 {
@@ -29,11 +32,21 @@ namespace Proyecto8_Banco
                         Console.Write("Nombre del cliente: ");
                         string nombre = Console.ReadLine();
 
-                        Console.Write("Prioridad (1 = Alta, 2 = Media, 3 = Baja): ");
-                        int prioridad = int.Parse(Console.ReadLine());
+                        while (string.IsNullOrWhiteSpace(nombre))
+                        {
+                            Console.Write("El nombre no puede estar vacío. Intente de nuevo: ");
+                            nombre = Console.ReadLine();
+                        }
 
-                        Cliente nuevo = new Cliente(contadorTurnos, nombre, prioridad);
-                        cola.Insetar(nuevo);
+                        int prioridad;
+                        Console.Write("Prioridad (1 = Alta, 2 = Media, 3 = Baja): ");
+                        while (!int.TryParse(Console.ReadLine(), out prioridad) || prioridad < 1 || prioridad > 3)
+                        {
+                            Console.Write("Prioridad inválida. Ingrese 1, 2 o 3: ");
+                        }
+
+                        Cliente nuevo = new Cliente(contadorTurnos, nombre.Trim(), prioridad);
+                        cola.Insertar(nuevo);
 
                         Console.WriteLine($"Cliente agregado con el turno #{contadorTurnos}");
                         contadorTurnos++;
@@ -45,7 +58,7 @@ namespace Proyecto8_Banco
 
                         if (atendido != null)
                         {
-                            Console.WriteLine("Atendiendo a: " + atendido.ToString());
+                            Console.WriteLine("Atendiendo a: " + atendido);
                         }
                         else
                         {
@@ -57,6 +70,15 @@ namespace Proyecto8_Banco
                     case 3:
                         Console.WriteLine("\n--- Clientes en la fila ---");
                         cola.Mostrar();
+                        Console.ReadKey();
+                        break;
+
+                    case 0:
+                        Console.WriteLine("Saliendo del sistema...");
+                        break;
+
+                    default:
+                        Console.WriteLine("Opción no válida. Presione una tecla para continuar.");
                         Console.ReadKey();
                         break;
                 }

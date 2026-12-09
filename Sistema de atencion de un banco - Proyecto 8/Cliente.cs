@@ -6,7 +6,6 @@
         public string Nombre { get; set; }
         public int Prioridad { get; set; }
 
-
         public Cliente(int turno, string nombre, int prioridad)
         {
             Turno = turno;
@@ -16,9 +15,7 @@
 
         public override string ToString()
         {
-            return $"Turno {Turno} | {Nombre} | Prioridad {Prioridad}";
+            return $"Turno #{Turno} | {Nombre} | Prioridad: {Prioridad}";
         }
-
-
     }
 }
