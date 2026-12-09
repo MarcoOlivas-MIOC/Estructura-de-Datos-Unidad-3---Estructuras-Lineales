@@ -1,14 +1,14 @@
-﻿using System.Collections.Generic;
-
-namespace Proyecto5_Navegador
+﻿namespace Proyecto5_Navegador
 {
     public class Pila
     {
         private Nodo tope;
+
         private class Nodo
         {
             public string Pagina;
             public Nodo Siguiente;
+
             public Nodo(string pagina)
             {
                 Pagina = pagina;
@@ -21,7 +21,7 @@ namespace Proyecto5_Navegador
             nuevo.Siguiente = tope;
             tope = nuevo;
         }
-        
+
         public string Pop()
         {
             if (tope == null)
@@ -31,6 +31,11 @@ namespace Proyecto5_Navegador
             tope = tope.Siguiente;
 
             return pagina;
+        }
+
+        public void Limpiar()
+        {
+            tope = null;
         }
     }
 }
