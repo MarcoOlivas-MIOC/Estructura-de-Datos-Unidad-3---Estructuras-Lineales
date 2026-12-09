@@ -1,12 +1,11 @@
-﻿
+﻿using System;
 
-///pila.cs
-using System;
 namespace Proyecto4_Calculadora
 {
     public class Pila
     {
         private Nodo tope;
+
         private class Nodo
         {
             public char Dato;
@@ -17,7 +16,9 @@ namespace Proyecto4_Calculadora
                 Dato = dato;
             }
         }
-        public bool Vaciar()
+
+       
+        public bool Vacia()
         {
             return tope == null;
         }
@@ -31,7 +32,7 @@ namespace Proyecto4_Calculadora
 
         public char Desapilar()
         {
-            if (Vaciar())
+            if (Vacia())
                 return '\0';
 
             char dato = tope.Dato;
@@ -40,14 +41,13 @@ namespace Proyecto4_Calculadora
             return dato;
         }
 
-        public char tope()
+        
+        public char Tope()
         {
-            if (Vaciar())
+            if (Vacia())
                 return '\0';
 
             return tope.Dato;
         }
     }
-    
-
 }
