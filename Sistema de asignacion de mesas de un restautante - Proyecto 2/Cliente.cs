@@ -2,7 +2,7 @@
 
 namespace Proyecto2_Restaurante
 {
-    public class  Cliente
+    public class Cliente
     {
         public string Nombre { get; set; }
         public int Personas { get; set; }

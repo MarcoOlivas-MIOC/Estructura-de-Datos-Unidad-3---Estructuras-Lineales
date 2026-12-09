@@ -1,9 +1,9 @@
 ﻿namespace Proyecto2_Restaurante
 {
-    public class  Nodo
+    public class Nodo
     {
-        public Cliente Datos;
-        public Nodo Siguiente;
+        public Cliente Datos { get; set; }
+        public Nodo Siguiente { get; set; }
 
         public Nodo(Cliente cliente)
         {

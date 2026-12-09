@@ -33,18 +33,25 @@ namespace Proyecto2_Restaurante
             if (frente == null)
                 final = null;
 
-
             return cliente;
         }
 
         public void Mostrar()
         {
+            if (frente == null)
+            {
+                Console.WriteLine("No hay clientes en la lista de espera.");
+                return;
+            }
+
             Nodo actual = frente;
+            int turno = 1;
 
             while (actual != null)
             {
-                System.Console.WriteLine(actual.Datos);
+                Console.WriteLine($"{turno}. {actual.Datos}");
                 actual = actual.Siguiente;
+                turno++;
             }
         }
     }
