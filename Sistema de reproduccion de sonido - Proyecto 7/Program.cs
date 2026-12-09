@@ -1,12 +1,11 @@
-﻿//progra.cs
-
-using System;
+﻿using System;
 
 namespace Proyecto7_Musica
 {
     internal class Program
     {
-        staric ListaCircular playlist = new ListaCircular();
+        
+        static ListaCircular playlist = new ListaCircular();
 
         static void Main()
         {
@@ -14,7 +13,6 @@ namespace Proyecto7_Musica
 
             do
             {
-
                 Console.Clear();
 
                 Console.WriteLine("==== REPRODUCTOR ====");
@@ -22,8 +20,13 @@ namespace Proyecto7_Musica
                 Console.WriteLine("2. Siguiente");
                 Console.WriteLine("3. Mostrar playlist");
                 Console.WriteLine("0. Salir");
+                Console.Write("Elige una opcion: ");
 
-                opcion = int.Parse(Console.ReadLine());
+               
+                if (!int.TryParse(Console.ReadLine(), out opcion))
+                {
+                    opcion = -1;
+                }
 
                 switch (opcion)
                 {
@@ -35,7 +38,6 @@ namespace Proyecto7_Musica
                         string artista = Console.ReadLine();
 
                         playlist.Agregar(new Cancion(nombre, artista));
-
                         break;
 
                     case 2:
@@ -47,11 +49,9 @@ namespace Proyecto7_Musica
                         playlist.Mostrar();
                         Console.ReadKey();
                         break;
-
                 }
 
             } while (opcion != 0);
         }
     }
 }
-  

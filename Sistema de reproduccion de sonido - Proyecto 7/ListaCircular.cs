@@ -1,5 +1,4 @@
-﻿//listaCircular.cs
-using System;
+﻿using System;
 
 namespace Proyecto7_Musica
 {
@@ -35,21 +34,33 @@ namespace Proyecto7_Musica
             {
                 auxiliar = auxiliar.Siguiente;
             }
+
+         
+            auxiliar.Siguiente = nuevo;
+            nuevo.Siguiente = actual;
         }
 
         public void Siguiente()
         {
-            if (actual == null)
+           
+            if (actual != null)
             {
                 actual = actual.Siguiente;
-                Console.WriteLine($"Respoduciendo: {actual.Datos}");
+                Console.WriteLine($"Reproduciendo: {actual.Datos}");
+            }
+            else
+            {
+                Console.WriteLine("La playlist está vacía.");
             }
         }
 
         public void Mostrar()
         {
             if (actual == null)
+            {
+                Console.WriteLine("La playlist está vacía.");
                 return;
+            }
 
             Nodo auxiliar = actual;
 
