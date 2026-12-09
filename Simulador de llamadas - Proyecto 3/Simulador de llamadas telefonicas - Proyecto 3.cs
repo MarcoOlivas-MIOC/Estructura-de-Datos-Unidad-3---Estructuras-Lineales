@@ -13,41 +13,48 @@ namespace Proyecto3_Llamadas
             do
             {
                 Console.Clear();
-
                 Console.WriteLine("=== SIMULADOR DE LLAMADAS ===");
                 Console.WriteLine("1. Registrar llamada");
-                Console.WriteLine("2. Regresar / Atender / Finalizar");
+                Console.WriteLine("2. Atender / Finalizar última llamada");
                 Console.WriteLine("3. Mostrar historial / Llamadas activas");
                 Console.WriteLine("4. Recuperar última llamada");
                 Console.WriteLine("5. Buscar llamada");
                 Console.WriteLine("6. Eliminar llamada");
-                Console.WriteLine("7. Registrar Cliente");
+                Console.WriteLine("7. Registrar llamada de cliente");
                 Console.WriteLine("0. Salir");
                 Console.Write("Opción: ");
 
-                opcion = int.Parse(Console.ReadLine());
+                
+                if (!int.TryParse(Console.ReadLine(), out opcion))
+                {
+                    opcion = -1;
+                }
 
                 switch (opcion)
                 {
                     case 1:
-                        Console.Write("Función: ");
-                        llamadas.Apilar(Console.ReadLine());
+                        Console.Write("Número o motivo de la llamada: ");
+                        string entrada = Console.ReadLine();
+                        if (llamadas.Apilar(entrada))
+                            Console.WriteLine("Llamada registrada.");
+                        else
+                            Console.WriteLine("Error: El dato no puede estar vacío.");
+                        Pausar();
                         break;
 
                     case 2:
                         string llamada = llamadas.Desapilar();
-
                         Console.WriteLine(
                             llamada == null
-                            ? "No existen llamadas."
-                            : $"Regresando de {llamada}");
-
-                        Console.ReadKey();
+                            ? "No existen llamadas pendientes."
+                            : $"Atendiendo / Finalizando: {llamada}");
+                        Pausar();
                         break;
 
                     case 3:
+                        Console.WriteLine("\n--- Pila de llamadas (más reciente arriba) ---");
                         llamadas.Mostrar();
-                        Console.ReadKey();
+                        Pausar();
                         break;
 
                     case 4:
@@ -55,31 +62,67 @@ namespace Proyecto3_Llamadas
                         Console.WriteLine(
                             ultima == null
                             ? "No existen llamadas."
-                            : $"Última llamada: {ultima}");
-                        Console.ReadKey();
+                            : $"Última llamada en espera: {ultima}");
+                        Pausar();
                         break;
 
                     case 5:
-                        Console.Write("Llamada a buscar: ");
-                        bool encontrada = llamadas.BuscarLlamada(Console.ReadLine());
-                        Console.WriteLine(encontrada ? "Llamada encontrada." : "No se encontró.");
-                        Console.ReadKey();
+                        Console.Write("Llamada o cliente a buscar: ");
+                        string buscar = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(buscar))
+                        {
+                            Console.WriteLine("Debe ingresar un término de búsqueda.");
+                        }
+                        else
+                        {
+                            bool encontrada = llamadas.BuscarLlamada(buscar);
+                            Console.WriteLine(encontrada ? "Llamada encontrada." : "No se encontró.");
+                        }
+                        Pausar();
                         break;
 
                     case 6:
-                        Console.Write("Llamada a eliminar: ");
-                        bool eliminada = llamadas.EliminarLlamada(Console.ReadLine());
-                        Console.WriteLine(eliminada ? "Llamada eliminada." : "No se encontró.");
-                        Console.ReadKey();
+                        Console.Write("Llamada exacta a eliminar: ");
+                        string eliminar = Console.ReadLine();
+                        if (string.IsNullOrWhiteSpace(eliminar))
+                        {
+                            Console.WriteLine("Debe ingresar un dato válido.");
+                        }
+                        else
+                        {
+                            bool eliminada = llamadas.EliminarLlamada(eliminar);
+                            Console.WriteLine(eliminada ? "Llamada eliminada." : "No se encontró.");
+                        }
+                        Pausar();
                         break;
 
                     case 7:
                         Console.Write("Nombre del cliente: ");
-                        llamadas.RegistrarCliente(Console.ReadLine());
+                        string cliente = Console.ReadLine();
+                        if (llamadas.RegistrarCliente(cliente))
+                            Console.WriteLine("Llamada de cliente registrada.");
+                        else
+                            Console.WriteLine("Error: El nombre del cliente no puede estar vacío.");
+                        Pausar();
+                        break;
+
+                    case 0:
+                        Console.WriteLine("Saliendo del simulador...");
+                        break;
+
+                    default:
+                        Console.WriteLine("Opción no válida. Intente de nuevo.");
+                        Pausar();
                         break;
                 }
 
             } while (opcion != 0);
+        }
+
+        static void Pausar()
+        {
+            Console.WriteLine("\nPresione cualquier tecla para continuar...");
+            Console.ReadKey();
         }
     }
 }

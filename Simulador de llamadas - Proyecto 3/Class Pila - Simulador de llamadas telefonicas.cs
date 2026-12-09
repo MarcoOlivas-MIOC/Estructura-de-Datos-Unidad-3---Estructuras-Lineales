@@ -17,19 +17,21 @@ namespace Proyecto3_Llamadas
             }
         }
 
-        public void Apilar(string llamada)
+        public bool Apilar(string llamada)
         {
-            Nodo nuevo = new Nodo(llamada);
+            if (string.IsNullOrWhiteSpace(llamada))
+                return false;
+
+            Nodo nuevo = new Nodo(llamada.Trim());
             nuevo.Siguiente = tope;
             tope = nuevo;
+            return true;
         }
 
         public string Desapilar()
         {
             if (tope == null)
-            {
                 return null;
-            }
 
             string llamada = tope.Datos;
             tope = tope.Siguiente;
@@ -38,31 +40,39 @@ namespace Proyecto3_Llamadas
 
         public void Mostrar()
         {
-            Nodo actual = tope;
-            while (actual != null)
-            {
-                Console.WriteLine(actual.Datos);
-                actual = actual.Siguiente;
-            }
-        }
-
-       
-        public string RecuperarUltimaLlamada()
-        {
             if (tope == null)
             {
-                return null;
+                Console.WriteLine("No hay llamadas en la pila.");
+                return;
             }
-            return tope.Datos;
-        }
 
-       
-        public bool BuscarLlamada(string llamada)
-        {
             Nodo actual = tope;
+            int posicion = 1;
             while (actual != null)
             {
-                if (actual.Datos.Equals(llamada, StringComparison.OrdinalIgnoreCase))
+                Console.WriteLine($"{posicion}. {actual.Datos}");
+                actual = actual.Siguiente;
+                posicion++;
+            }
+        }
+
+        public string RecuperarUltimaLlamada()
+        {
+            return tope?.Datos;
+        }
+
+        public bool BuscarLlamada(string llamada)
+        {
+            if (string.IsNullOrWhiteSpace(llamada))
+                return false;
+
+            string termino = llamada.Trim();
+            Nodo actual = tope;
+
+            while (actual != null)
+            {
+                if (actual.Datos.Equals(termino, StringComparison.OrdinalIgnoreCase) ||
+                    actual.Datos.Equals($"Cliente: {termino}", StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
                 }
@@ -71,12 +81,14 @@ namespace Proyecto3_Llamadas
             return false;
         }
 
-      
         public bool EliminarLlamada(string llamada)
         {
-            if (tope == null) return false;
+            if (tope == null || string.IsNullOrWhiteSpace(llamada))
+                return false;
 
-            if (tope.Datos.Equals(llamada, StringComparison.OrdinalIgnoreCase))
+            string termino = llamada.Trim();
+
+            if (Coincide(tope.Datos, termino))
             {
                 tope = tope.Siguiente;
                 return true;
@@ -85,7 +97,7 @@ namespace Proyecto3_Llamadas
             Nodo actual = tope;
             while (actual.Siguiente != null)
             {
-                if (actual.Siguiente.Datos.Equals(llamada, StringComparison.OrdinalIgnoreCase))
+                if (Coincide(actual.Siguiente.Datos, termino))
                 {
                     actual.Siguiente = actual.Siguiente.Siguiente;
                     return true;
@@ -96,10 +108,18 @@ namespace Proyecto3_Llamadas
             return false;
         }
 
-      
-        public void RegistrarCliente(string cliente)
+        public bool RegistrarCliente(string cliente)
         {
-            Apilar("Cliente: " + cliente);
+            if (string.IsNullOrWhiteSpace(cliente))
+                return false;
+
+            return Apilar("Cliente: " + cliente.Trim());
+        }
+
+        private bool Coincide(string datoNodo, string termino)
+        {
+            return datoNodo.Equals(termino, StringComparison.OrdinalIgnoreCase) ||
+                   datoNodo.Equals($"Cliente: {termino}", StringComparison.OrdinalIgnoreCase);
         }
     }
 }
